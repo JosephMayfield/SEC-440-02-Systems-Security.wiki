@@ -4,5 +4,5 @@ Students in this course will integrate concepts from the previous courses in the
 
 ## Week 1
 
-[Current Events in Security Week 1](url)
+[Current Events in Security Week 1](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Current-Events-in-Security-Week-1)
 
