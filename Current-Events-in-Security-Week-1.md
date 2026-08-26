@@ -14,13 +14,16 @@
 
 **Thoughts:**
 
-# **Surviellance Data Abuse**
+# **Surveillance Data Abuse**
 
 [Congressman launches inquiry into how food retailers use surveillance pricing](https://therecord.media/congressman-launches-inquiry-into-food-retail-surveillance)
 
 [EFF's Investigations Expose Flock Safety's Surveillance Abuses: 2025 in Review](https://www.eff.org/deeplinks/2025/12/effs-investigations-expose-flock-safetys-surveillance-abuses-2025-review)
 
 **Thoughts:**
+
+## **My Response**
+
 
 
 
