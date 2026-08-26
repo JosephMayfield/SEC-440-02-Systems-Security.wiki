@@ -1,0 +1,7 @@
+# **Welcome to the SEC-440-02-Systems-Security**
+
+Students in this course will integrate concepts from the previous courses in the security sequence into a comprehensive perspective of security for an information system. The security topics will include hardware, software, malware, protocols, threat models, services, analysis, social engineering, employee responsibility, recovery, incident response, and prevention. Students will gain practical experience in securing an operational network while maintaining necessary services.
+
+## Week 1
+
+
