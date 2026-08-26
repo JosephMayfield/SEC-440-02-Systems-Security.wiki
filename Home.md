@@ -4,5 +4,5 @@ Students in this course will integrate concepts from the previous courses in the
 
 ## Week 1
 
-[text](url)
+[Current Events in Security Week 1](url)
 
