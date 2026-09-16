@@ -64,7 +64,7 @@ https://github.com/LaresLLC/SysmonConfigPusher/releases
 Now, use the URL below to figure out how to install and deploy Sysmon Configurations.
 https://www.lares.com/blog/introducing-sysmon-config-pusher/
 
-## Follow These Directions For Part 2
+## Follow These Directions For Part 2 for Installing It On The Main Windows VM
 
 `New-Item -ItemType Directory -Path C:\Sysmon -Force`
 
@@ -91,11 +91,12 @@ https://www.lares.com/blog/introducing-sysmon-config-pusher/
 `Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 20 |`
     `Format-Table TimeCreated, Id, Message -Wrap`
 
+## Follow These Directions For Part 2 for Installing It on the Ubuntu Windows VM
 
-For our class we will be using the Sysmon configuration found here:
-https://raw.githubusercontent.com/olafhartong/sysmon-modular/master/sysmonconfig.xml
 
-**Note: Please make sure you download the configuration file listed; otherwise, you will get different results!**
+
+
+
 
 
 
