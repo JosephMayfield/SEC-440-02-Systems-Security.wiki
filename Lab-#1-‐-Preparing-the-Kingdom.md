@@ -169,22 +169,9 @@ This section involves setting up Velociraptor on the Ubuntu VM as a server. Velo
 
 * Then click Upload Files, find the vfs_path, and download the velcoiraptor windows-amd64.msi 
 
-<img width="982" height="502" alt="image" src="https://github.com/user-attachments/assets/97f1a203-a235-4b3f-b45a-6a924f72aa4f" />
+<img width="825" height="251" alt="image" src="https://github.com/user-attachments/assets/f8d4ffe9-02ab-4b9e-8b81-bde895616075" />
 
-Go into PowerShell and run the commands below
-
-<img width="974" height="240" alt="image" src="https://github.com/user-attachments/assets/5c89c765-75cd-4826-9dd6-1cfb49d3a672" />
-
-<img width="1029" height="830" alt="image" src="https://github.com/user-attachments/assets/9bb80305-150b-4280-8e05-b7fe62dc4887" />
-
-<img width="1248" height="608" alt="image" src="https://github.com/user-attachments/assets/6c9b7bf4-c8e7-44c0-9c36-f9070da6b408" />
-
-<img width="1261" height="615" alt="image" src="https://github.com/user-attachments/assets/633f6283-b4eb-49bd-b0c3-4c39164708db" />
-
-
-
-
-Then do it all over again on each other Windows VM
+## Deliverable #4 - Provide proof that the Velociraptor agent has been installed on all of the Windows systems. (See Image Above)
 
 
 
