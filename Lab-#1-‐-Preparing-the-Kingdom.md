@@ -64,6 +64,33 @@ https://github.com/LaresLLC/SysmonConfigPusher/releases
 Now, use the URL below to figure out how to install and deploy Sysmon Configurations.
 https://www.lares.com/blog/introducing-sysmon-config-pusher/
 
+## Follow These Directions For Part 2
+
+`New-Item -ItemType Directory -Path C:\Sysmon -Force`
+
+`Set-Location C:\Sysmon`
+
+`Invoke-WebRequest -Uri "https://download.sysinternals.com/files/Sysmon.zip" -OutFile "C:\Sysmon\Sysmon.zip"`
+
+`Expand-Archive -Path "C:\Sysmon\Sysmon.zip" -DestinationPath "C:\Sysmon" -Force`
+
+`Invoke-WebRequest -Uri "https://raw.githubusercontent.com/olafhartong/sysmon-modular/master/sysmonconfig.xml" -OutFile "C:\Sysmon\sysmonconfig.xml"`
+
+`Set-Location C:\Sysmon`
+
+`.\Sysmon64.exe -accepteula -i .\sysmonconfig.xml`
+
+`.\Sysmon64.exe -c`
+
+`Get-Service Sysmon*`
+
+`Start-Process notepad.exe`
+
+`ping google.com`
+
+`Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 20 |`
+    `Format-Table TimeCreated, Id, Message -Wrap`
+
 
 For our class we will be using the Sysmon configuration found here:
 https://raw.githubusercontent.com/olafhartong/sysmon-modular/master/sysmonconfig.xml
