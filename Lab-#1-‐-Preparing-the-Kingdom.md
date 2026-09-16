@@ -91,7 +91,37 @@ https://www.lares.com/blog/introducing-sysmon-config-pusher/
 `Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 20 |`
     `Format-Table TimeCreated, Id, Message -Wrap`
 
-## Follow These Directions For Part 2 for Installing It on the Ubuntu Windows VM
+
+
+**1. First Windows VM**
+
+<img width="888" height="607" alt="image" src="https://github.com/user-attachments/assets/0eb2945f-78d1-4037-8989-e62921860f9a" />
+
+<img width="1048" height="637" alt="image" src="https://github.com/user-attachments/assets/a2c8da88-5048-48b0-a0d4-a3e38c69a733" />
+
+**2. Second Windows VM**
+
+<img width="755" height="489" alt="image" src="https://github.com/user-attachments/assets/1f8afc83-b6ad-4722-9b8c-214536babf30" />
+
+<img width="1006" height="499" alt="image" src="https://github.com/user-attachments/assets/585d4e11-b165-45ed-97cb-12807fd79b94" />
+
+**3. Third Windows VM**
+
+<img width="887" height="490" alt="image" src="https://github.com/user-attachments/assets/96fcc2c6-8587-4747-bdc7-6453b063783b" />
+
+<img width="1004" height="790" alt="image" src="https://github.com/user-attachments/assets/77b36429-faa0-4040-a91d-05bafa908867" />
+
+**4. Final Windows VM**
+
+<img width="1026" height="796" alt="image" src="https://github.com/user-attachments/assets/0c735f17-79f9-4d1a-97c2-a5d842ab8031" />
+
+<img width="1031" height="834" alt="image" src="https://github.com/user-attachments/assets/f8ceb54a-e54d-4210-99ae-29679c72d97c" />
+
+## Deliverable #2 - Show proof that you have successfully installed Sysmon on all Windows Systems and that you have verified that the Sysmon logging is working correctly. (Look Above For Screenshots)
+
+
+
+
 
 
 
