@@ -117,7 +117,85 @@ https://www.lares.com/blog/introducing-sysmon-config-pusher/
 
 <img width="1031" height="834" alt="image" src="https://github.com/user-attachments/assets/f8ceb54a-e54d-4210-99ae-29679c72d97c" />
 
-## Deliverable #2 - Show proof that you have successfully installed Sysmon on all Windows Systems and that you have verified that the Sysmon logging is working correctly. (Look Above For Screenshots)
+### Deliverable #2 - Show proof that you have successfully installed Sysmon on all Windows Systems and that you have verified that the Sysmon logging is working correctly. (Look Above For Screenshots)
+
+## Part 3: Installing and Configuring Velociraptor
+This section involves setting up Velociraptor on the Ubuntu VM as a server. Velociraptor is a powerful open-source digital forensics and incident response tool. By installing and configuring it, you’ll establish a central platform to monitor and collect forensic data from endpoints in your environment.
+
+**Follow these commands for setup:**
+
+`sudo mkdir -p /opt/velociraptor`
+`cd /opt/velociraptor`
+
+`wget -O velociraptor https://github.com/Velocidex/velociraptor/releases/download/v0.77.2/velociraptor-v0.77.2-linux-amd64`
+
+`chmod +x velociraptor`
+
+`./velociraptor version`
+
+`sudo ./velociraptor config generate -i`
+
+`sudo sed -i 's/127.0.0.1/0.0.0.0/g' /opt/velociraptor/server.config.yaml`
+
+`sudo grep -n "bind_address" /opt/velociraptor/server.config.yaml`
+
+`sudo ./velociraptor --config server.config.yaml frontend`
+
+<img width="1280" height="803" alt="image" src="https://github.com/user-attachments/assets/9bd8a8e9-1f5d-45a6-a7b0-b8f2a31b79ed" />
+
+## Deliverable #3 - Provide proof of Velociraptor running on the Ubuntu server. (See Image Above)
+
+`cd /opt/velociraptor`
+
+`sudo ss -tulpn | grep -E '8000|8889'`
+
+`nc -vz 127.0.0.1 8889`
+
+`nc -vz 127.0.0.1 8000`
+
+`./velociraptor --config server.config.yaml config client > client.config.yaml`
+
+`ls -lh`
+
+# Part 4: Deploy Velociraptor Agents
+
+* Go to your Velociraptor Web Server
+
+<img width="1287" height="870" alt="image" src="https://github.com/user-attachments/assets/3fd99a10-5903-49ef-9700-162c0c48d668" />
+
+* Then do this:
+
+<img width="928" height="531" alt="image" src="https://github.com/user-attachments/assets/13e62706-6cfa-4062-9a3d-7a460636ea43" />
+
+* Then click Upload Files, find the vfs_path, and download the velcoiraptor windows-amd64.msi 
+
+<img width="982" height="502" alt="image" src="https://github.com/user-attachments/assets/97f1a203-a235-4b3f-b45a-6a924f72aa4f" />
+
+Go into PowerShell and run the commands below
+
+<img width="974" height="240" alt="image" src="https://github.com/user-attachments/assets/5c89c765-75cd-4826-9dd6-1cfb49d3a672" />
+
+<img width="1029" height="830" alt="image" src="https://github.com/user-attachments/assets/9bb80305-150b-4280-8e05-b7fe62dc4887" />
+
+<img width="1248" height="608" alt="image" src="https://github.com/user-attachments/assets/6c9b7bf4-c8e7-44c0-9c36-f9070da6b408" />
+
+<img width="1261" height="615" alt="image" src="https://github.com/user-attachments/assets/633f6283-b4eb-49bd-b0c3-4c39164708db" />
+
+
+
+
+Then do it all over again on each other Windows VM
+
+
+
+
+
+
+
+
+
+
+
 
 
 
