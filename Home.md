@@ -8,3 +8,5 @@ Students in this course will integrate concepts from the previous courses in the
 
 [Lab 1 Preparing The Kingdom](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab-%231-%E2%80%90-Preparing-the-Kingdom)
 
+## Week 2
+
