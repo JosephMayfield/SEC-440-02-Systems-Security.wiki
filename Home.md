@@ -10,3 +10,4 @@ Students in this course will integrate concepts from the previous courses in the
 
 ## Week 2
 
+[Lab2-NetworkTraffic-FA26](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/My-Watch-has-Ended,-but-Yours-Just-Started!-Week-2)
