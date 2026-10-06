@@ -313,20 +313,24 @@ Password: [https://malware-traffic-a](https://malware-traffic-analysis.net/about
 
 ## Deliverable #4.1 – After running the command, what changed in the directory?
 
-**Before** running Zeek, the directory contained only the PCAP file:
+**Before** running Zeek, the `pcap1` directory contained only the original capture file, `2018-05-24-Trickbot-infection-in-AD-environment.pcap` (about 20 MB):
 
-![before](screenshots/Screenshot_1_Before_4_1.png)
+<img width="630" height="153" alt="Screenshot 1 4 1 Before" src="https://github.com/user-attachments/assets/4754e5ae-024c-4841-bbc7-5c1eee0742ce" />
 
-**After** running Zeek with the `extract-all-files.zeek` script, the directory has:
+**After** running Zeek with the `extract-all-files.zeek` script, the directory changed in two ways:
 
-- A new **`extract_files/`** directory containing every file Zeek carved out of the network traffic
-- New **Zeek log files** (e.g. `conn.log`, `dns.log`, `files.log`, `http.log`, `ssl.log`)
+<img width="751" height="381" alt="Screenshot 2 4 1 After" src="https://github.com/user-attachments/assets/d36f1c6c-7b6b-49f2-a8da-b3b62e9e4405" />
 
-![after](screenshots/Screenshot_2_after_4_1.png)
+1. A new **`extract_files/`** directory was created, holding every file Zeek carved out of the network traffic.
+2. Zeek generated **16 log files**: `conn.log`, `dce_rpc.log`, `dns.log`, `files.log`, `http.log`, `kerberos.log`, `ldap.log`, `ldap_search.log`, `ntlm.log`, `packet_filter.log`, `pe.log`, `smb_files.log`, `smb_mapping.log`, `ssl.log`, `weird.log`, and `x509.log`.
 
-Extracted file names follow the pattern `extract-<timestamp>-<protocol>-<fuid>`. The protocol shows how the file was transferred (`HTTP`, `SSL`, or `SMB`), and the `fuid` is the file's unique ID.
+The extra logs for Kerberos, LDAP, NTLM, SMB, and DCE/RPC reflect the Active Directory traffic in this capture.
 
-![extract_files contents](screenshots/Screenshot_3_4_1.png)
+Listing the new folder shows the extracted files:
+
+<img width="445" height="226" alt="Screenshot 3 4 1" src="https://github.com/user-attachments/assets/b9108308-bb20-4c50-b0b9-977321f545dc" />
+
+Extracted files are named `extract-<timestamp>-<protocol>-<fuid>`, for example `extract-1527211358.985027-HTTP-FLJThI1Z4e87TuaiN4`. The protocol (`HTTP`, `SSL`, or `SMB`) shows how the file was transferred, and the last part is the file's unique ID (`fuid`).
 
 ---
 
@@ -334,47 +338,47 @@ Extracted file names follow the pattern `extract-<timestamp>-<protocol>-<fuid>`.
 
 Run the Linux `file` command against the extracted files:
 
-\`\`\`bash
+```bash
 file extract_files/*
-\`\`\`
+```
 
-![file command output](screenshots/Screenshot_4__4_2_.png)
+<img width="890" height="677" alt="Screenshot 4 4 2" src="https://github.com/user-attachments/assets/94466813-5435-4a76-a2f2-0d361e32622b" />
 
-The extracted files fall into these types:
+
+The output shows three kinds of extracted files:
 
 | File type | What it is |
 |---|---|
-| `PE32 executable for MS Windows (GUI/console), Intel i386` | Windows executables, the most notable finding |
-| `ASCII text` | Plain-text responses (for example, IP lookup results) |
-| `Certificate, Version=3` | X.509 certificates pulled from the TLS handshakes (the `SSL` files) |
+| `PE32 executable for MS Windows` | Windows executables. These include HTTP downloads (for example `FLJThI1Z4e87TuaiN4`) and two SMB transfers (`FioKWd26EHckMsuTrl` and `FRuqTQ3CFgDXjAuVj`) |
+| `ASCII text` | Plain-text files, such as the responses from IP lookup sites |
+| `Certificate, Version=3` | X.509 certificates pulled from TLS handshakes (the `SSL` files), which make up most of the list |
 
-The `mime_type` column in `files.log` also shows the type Zeek detected (`application/x-dosexec` for executables, `text/plain` for text):
-
-\`\`\`bash
-cat files.log | zeek-cut fuid mime_type filename extracted
-\`\`\`
+The `mime_type` column in `files.log` also shows what Zeek detected: `application/x-dosexec` for executables and `text/plain` for text.
 
 ---
 
 ## Deliverable #4.3 – How can we identify each file and where it was downloaded from?
 
-Every extracted file has a **`fuid`** (file unique ID) in its name. That ID links the file across Zeek's logs.
+Every extracted file has a **`fuid`** (file unique ID) in its name. The same ID appears in both `files.log` and `http.log`, which is how the logs are linked.
 
 **Step 1 – `files.log`** lists each file's `fuid`, MIME type, and extracted filename:
 
-\`\`\`bash
+```bash
 cat files.log | zeek-cut fuid tx_hosts rx_hosts mime_type filename extracted
-\`\`\`
+```
 
-![files.log](screenshots/4.3-files-log.png)
+<img width="889" height="352" alt="Screenshot 5 4 3" src="https://github.com/user-attachments/assets/c542aeae-294d-4ece-a7b0-9090eaf3fcd6" />
+
+
+The `tx_hosts` and `rx_hosts` columns are empty (`-`), so `files.log` doesn't say where each file came from. Two executables (`FioKWd26EHckMsuTrl` and `FRuqTQ3CFgDXjAuVj`) have `\\WINDOWS\\...` filenames, which means they were copied over SMB instead of downloaded over HTTP.
 
 **Step 2 – `http.log`** has a `resp_fuids` column holding the same `fuid`, which ties each file to the server (`host`) and path (`uri`) it came from:
 
-\`\`\`bash
+```bash
 cat http.log | zeek-cut uid host uri resp_fuids
-\`\`\`
+```
 
-![http.log](screenshots/4.3-http-log.png)
+<img width="881" height="226" alt="Screenshot 6 4 3" src="https://github.com/user-attachments/assets/0dfd1a1b-7acd-40ee-a56e-0b667b529217" />
 
 **Matching the two logs:**
 
@@ -382,24 +386,124 @@ cat http.log | zeek-cut uid host uri resp_fuids
 |---|---|---|---|
 | `FLJThI1Z4e87TuaiN4` | Windows executable | `caveaudelteatro.it` | `/traur.bin` |
 | `F5YztMkOegOhDesjl` | text | `ip.anysrc.net` | `/plain/clientip` |
+| `FHUMKM3s7TGzdoLkLa` | not identified | `185.157.46.136:8082` | `/ser0524/STALLINGS-PC_W617601...` |
+| `FcvQNwoYDGS1gtnwf` | Windows executable | `92.53.67.105` | `/table.png` |
+| `FIIoFg23FlpcC6ZLQ9` | Windows executable | `92.53.67.105` | `/toler.png` |
 | `FYlbRpx48NboNaHD2` | text | `icanhazip.com` | `/` |
-| `FcvQNwoYDGS1gtnwf`, `FTSvmMIgdxEFCayx2` | Windows executable | `92.53.67.105` | `/table.png` |
-| `FIIoFg23FlpcC6ZLQ9`, `FpC0EA4hDPzhPWpPjf`, `FRgust3ZB6PIgfCYka`, `F1aP5f4B1V55jwtzXh` | Windows executable | `92.53.67.105` | `/toler.png` |
+| `FpC0EA4hDPzhPWpPjf` | Windows executable | `92.53.67.105` | `/toler.png` |
+| `FENT2s11yXznFTlNUc` | not identified | `185.157.46.136:8082` | `/lib231/DYNATUNING-DC_W617600...` |
+| `FTSvmMIgdxEFCayx2` | Windows executable | `92.53.67.105` | `/table.png` |
+| `FRgust3ZB6PIgfCYka` | Windows executable | `92.53.67.105` | `/toler.png` |
 | `FW5dZ518ZZJgFDBxI` | Windows executable | `92.53.67.105` | `/worming.png` |
-| `FHUMKM3s7TGzdoLkLa`, `FENT2s11yXznFTlNUc`, `FkuKDf2u5Spmm6PPrg` | not identified (`-`) | `185.157.46.136:8082` | `/ser0524/...`, `/lib231/...` |
+| `F1aP5f4B1V55jwtzXh` | Windows executable | `92.53.67.105` | `/toler.png` |
+| `FkuKDf2u5Spmm6PPrg` | not identified | `185.157.46.136:8082` | `/lib231/DYNATUNING-DC_W617600...` |
 
-**Key observations:**
+**What this shows:**
 
-- Files requested as `.png` (`table.png`, `toler.png`, `worming.png`) are actually **Windows executables**, so the file extension was disguised.
-- `ip.anysrc.net` and `icanhazip.com` are public "what is my IP" services, which malware often queries after infecting a host.
-- The requests to `185.157.46.136:8082` include a computer name in the URI (`STALLINGS-PC`, `DYNATUNING-DC`), which looks like infected machines reporting in to a server.
-- Two executables have `SMB` in their extracted filename and a `\\WINDOWS\\...` path in `files.log`, meaning they were copied between machines over SMB, which fits an Active Directory environment.
-- In `files.log`, `tx_hosts` and `rx_hosts` show `-`, so `http.log` is what identifies the source of each HTTP download.
+- Files requested as `.png` (`table.png`, `toler.png`, `worming.png`) are actually Windows executables, so the file extension is disguised.
+- `ip.anysrc.net` and `icanhazip.com` are public "what is my IP" services, which malware often queries after infecting a machine.
+- The requests to `185.157.46.136:8082` include computer names in the path (`STALLINGS-PC`, `DYNATUNING-DC`), which looks like infected machines reporting in.
+- `http.log` identifies where each HTTP download came from, and `files.log` identifies what each file is.
 
 > ⚠️ These extracted files are real malware samples. They were only inspected with `file`, `ls`, and log analysis, and never opened or executed.
 
+# Part #5 – Traffic Analysis using Zeek +Friends!
+In this part of the lab, we will start doing some recon against our domain environment and see how we can discover this using Zeek and our other friends we installed in the previous lab. 
+
+Task #1 - Clear Windows Event Logs
+Before we start our discovery process, it is always better to clear the logs on the target system so it can help you focus on one threat at a time. In order to clear the Windows Event Logs, use the command below with administrator privileges (use cmd.exe). It is better to do this on all systems, but if you are focusing on one system only, then make sure that you do this step on that system. For example, run the command below on the GOAD-DC01 system.
+
+## Deliverable #5.1 – Which Zeek files will you use to analyze the CrackMapExec traffic, and how?
+
+### The activity generated
+
+Using netexec from Kali (`10.2.10.120`), I ran an SMB sweep of the lab subnet:
+
+```bash
+sudo netexec smb 10.2.10.0/24 --generate-hosts-file hosts_file_GOAD
+```
+
+<img width="1200" height="155" alt="netexec" src="https://github.com/user-attachments/assets/2eaae8ff-b973-41b6-8ce1-5589bd8bf870" />
 
 
+netexec found the GOAD domain controllers and servers, including KINGSLANDING (`10.2.10.10`), MEEREEN (`10.2.10.12`), CASTELBLACK (`10.2.10.22`), and BRAAVOS (`10.2.10.23`). Its output also reported SMB signing status and that null authentication was allowed on some hosts.
+
+### Zeek log files generated
+
+<img width="1128" height="101" alt="zeeklogs" src="https://github.com/user-attachments/assets/6242f69f-82e8-4b9e-a595-a197fcdf9eca" />
+
+I analyzed the live logs in `/opt/zeek/logs/current`. These are the files I used and why:
+
+| Log | Why I used it |
+|---|---|
+| `conn.log` | Shows every connection, so it shows the scan pattern |
+| `ntlm.log` | Shows NTLM authentication activity on the SMB connections |
+| `known_services.log` | Shows which services Zeek identified on which hosts |
+| `weird.log` | Shows protocol anomalies caused by the scan traffic |
+
+### 1. `conn.log` – the SMB sweep
+
+```bash
+cat conn.log | zeek-cut -d ts id.orig_h id.resp_h id.resp_p proto service conn_state | awk -F'\t' '$2=="10.2.10.120" && $4==445'
+```
+
+<img width="860" height="337" alt="Screenshot 1 Conn Log" src="https://github.com/user-attachments/assets/bbb15163-e6b5-4fa6-afc9-977e6cd84785" />
+
+Every entry has the same source (`10.2.10.120`, the Kali machine), the same destination port (**445**, SMB), and a burst of connections within about two seconds (17:14:39 to 17:14:41). The destinations are different hosts: `10.2.10.10`, `.12`, `.22`, `.23`, `.200`, `.180`, and `.254`. One source hitting port 445 on many hosts in quick succession is the signature of an SMB sweep.
+
+The connection states are `OTH` and `RSTRH`, not normal completed sessions. The tool opens a connection, negotiates just enough to fingerprint the host, and resets it. On the four domain hosts, the `service` column shows `gssapi,ntlm,smb`, which means Zeek saw the SMB negotiation and NTLM authentication handshake.
+
+### 2. Number of hosts probed
+
+```bash
+cat conn.log | zeek-cut id.orig_h id.resp_h id.resp_p | awk '$1=="10.2.10.120" && $3==445 {print $2}' | sort -u | wc -l
+```
+
+<img width="776" height="85" alt="Screenshot 2 NumHost" src="https://github.com/user-attachments/assets/8a8ff94c-6d87-4be2-bbc4-41d253f0b856" />
+
+
+Kali connected to **7 unique hosts** on port 445. netexec reported scanning 256 addresses, but Zeek only sees traffic that actually crossed the wire. Addresses with no live host never answer, so no TCP traffic is sent to them. The 7 figure is the live hosts that responded.
+
+### 3. `ntlm.log` – authentication activity
+
+```bash
+cat ntlm.log | zeek-cut -d ts id.orig_h id.resp_h username domainname server_nb_computer_name success
+```
+
+<img width="733" height="157" alt="Screenshot 3 ntlm" src="https://github.com/user-attachments/assets/5075fae5-dd52-4cb9-9feb-00db192f9f39" />
+
+There are four NTLM entries, all from `10.2.10.120`, one for each domain host: MEEREEN (`10.2.10.12`), KINGSLANDING (`10.2.10.10`), BRAAVOS (`10.2.10.23`), and CASTELBLACK (`10.2.10.22`). The `server_nb_computer_name` column shows the hostname each server revealed during the handshake, which is the same information netexec printed. The `username` and `domainname` fields are empty (`-`), so no credentials were supplied. This was an unauthenticated (null) NTLM negotiation used only to learn the host names. It matches netexec reporting null authentication as allowed on KINGSLANDING and MEEREEN.
+
+### 4. `known_services.log` – services discovered
+
+```bash
+cat known_services.log | zeek-cut -d ts host port_num port_proto service
+```
+
+<img width="826" height="512" alt="Screenshot 5 Known" src="https://github.com/user-attachments/assets/52d73be7-9af5-4adb-8c9d-b662c84e8f73" />
+
+
+For each of `10.2.10.10`, `.12`, `.22`, and `.23`, Zeek recorded port **445** with the services `GSSAPI`, `NTLM`, and `SMB`, and port **135** as `DCE_RPC`. A few seconds later there are extra entries for ports 445 and 135 with an empty service, which are follow-up connections where Zeek did not identify a protocol. This shows which services the scan found on each host.
+
+### 5. `weird.log` – anomalies
+
+```bash
+cat weird.log | zeek-cut -d ts id.orig_h id.resp_h name
+```
+
+<img width="638" height="656" alt="Screenshot 4 wierdlog" src="https://github.com/user-attachments/assets/e0c420f1-8262-4aaa-8189-37c7005bfe14" />
+
+
+Around 17:14:39 to 17:14:41, `weird.log` has many `active_connection_reuse` entries from `10.2.10.120` to `10.2.10.10`, `.12`, `.22`, `.23`, and `.200`. These line up with the scan timestamps and are consistent with the rapid repeated connections the tool makes. Entries earlier in the log involve internet addresses and are unrelated background traffic.
+
+### Other observations
+
+- `notice.log` contains only two `CaptureLoss::Too_Little_Traffic` notices (at 17:09:05 and 17:24:05). They are not related to the scan and only mean Zeek saw very little traffic at those moments.
+- **`smb_mapping.log`, `smb_files.log`, and `dce_rpc.log` were not generated.** Without credentials, the tool only negotiates SMB and never connects to shares or makes RPC calls, so Zeek had nothing to log.
+
+### Summary
+
+`conn.log` proves the sweep (one source, port 445, many hosts, in a few seconds), `ntlm.log` and `known_services.log` show what the scan learned about each host without credentials, and `weird.log` shows the anomalies the repeated connections produced.
 
 
 
