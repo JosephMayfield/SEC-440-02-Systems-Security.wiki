@@ -293,6 +293,110 @@ logdir = /opt/zeek/logs
 
 <img width="156" height="31" alt="image" src="https://github.com/user-attachments/assets/530919e0-4d0e-4df2-b64d-3634d5cb344c" />
 
+# Part #4 – Using Zeek Scripts
+With the help of written scripts, Zeek could provide more features to help you with your analysis. Let us turn to using a script to extract all files that were seen within the PCAP. Zeek scripts have the “.bro” (previously) or “.zeek” file extension.
+
+Download the PCAP files found [here](https://malware-traffic-analysis.net/2018/05/24/index2.html) or found [here](https://drive.google.com/drive/folders/1xrK8rzY8QY8j6w3hIBPDEAcH0nqSCPmH?usp=sharing) and then use the command below to run Zeek against each PCAP file, but this time applying the script to the work of Zeek, which will extract all the files seen.
+
+Password: [https://malware-traffic-a](https://malware-traffic-analysis.net/about.html)
+[nalysis.net/about.html](https://malware-traffic-analysis.net/about.html) 
+
+**Important Note:** It is recommended to create a directory for each pcap file before proceeding; otherwise, Zeek will overwrite the files.
+
+**Within the pcap1 directory, run:**
+
+`sudo /opt/zeek/bin/zeek –Cr 2018-05-24-Trickbot-infection-in-AD-environment.pcap extract-all-files.zeek`
+
+**Within pcap2 directory run:**
+
+`sudo /opt/zeek/bin/zeek –Cr 2018-05-24-Trickbot-infection-on-single-host.pcap`
+
+## Deliverable #4.1 – After running the command, what changed in the directory?
+
+**Before** running Zeek, the directory contained only the PCAP file:
+
+![before](screenshots/Screenshot_1_Before_4_1.png)
+
+**After** running Zeek with the `extract-all-files.zeek` script, the directory has:
+
+- A new **`extract_files/`** directory containing every file Zeek carved out of the network traffic
+- New **Zeek log files** (e.g. `conn.log`, `dns.log`, `files.log`, `http.log`, `ssl.log`)
+
+![after](screenshots/Screenshot_2_after_4_1.png)
+
+Extracted file names follow the pattern `extract-<timestamp>-<protocol>-<fuid>`. The protocol shows how the file was transferred (`HTTP`, `SSL`, or `SMB`), and the `fuid` is the file's unique ID.
+
+![extract_files contents](screenshots/Screenshot_3_4_1.png)
+
+---
+
+## Deliverable #4.2 – How can we check what file types are extracted?
+
+Run the Linux `file` command against the extracted files:
+
+\`\`\`bash
+file extract_files/*
+\`\`\`
+
+![file command output](screenshots/Screenshot_4__4_2_.png)
+
+The extracted files fall into these types:
+
+| File type | What it is |
+|---|---|
+| `PE32 executable for MS Windows (GUI/console), Intel i386` | Windows executables, the most notable finding |
+| `ASCII text` | Plain-text responses (for example, IP lookup results) |
+| `Certificate, Version=3` | X.509 certificates pulled from the TLS handshakes (the `SSL` files) |
+
+The `mime_type` column in `files.log` also shows the type Zeek detected (`application/x-dosexec` for executables, `text/plain` for text):
+
+\`\`\`bash
+cat files.log | zeek-cut fuid mime_type filename extracted
+\`\`\`
+
+---
+
+## Deliverable #4.3 – How can we identify each file and where it was downloaded from?
+
+Every extracted file has a **`fuid`** (file unique ID) in its name. That ID links the file across Zeek's logs.
+
+**Step 1 – `files.log`** lists each file's `fuid`, MIME type, and extracted filename:
+
+\`\`\`bash
+cat files.log | zeek-cut fuid tx_hosts rx_hosts mime_type filename extracted
+\`\`\`
+
+![files.log](screenshots/4.3-files-log.png)
+
+**Step 2 – `http.log`** has a `resp_fuids` column holding the same `fuid`, which ties each file to the server (`host`) and path (`uri`) it came from:
+
+\`\`\`bash
+cat http.log | zeek-cut uid host uri resp_fuids
+\`\`\`
+
+![http.log](screenshots/4.3-http-log.png)
+
+**Matching the two logs:**
+
+| fuid | Type (files.log) | Host | URI |
+|---|---|---|---|
+| `FLJThI1Z4e87TuaiN4` | Windows executable | `caveaudelteatro.it` | `/traur.bin` |
+| `F5YztMkOegOhDesjl` | text | `ip.anysrc.net` | `/plain/clientip` |
+| `FYlbRpx48NboNaHD2` | text | `icanhazip.com` | `/` |
+| `FcvQNwoYDGS1gtnwf`, `FTSvmMIgdxEFCayx2` | Windows executable | `92.53.67.105` | `/table.png` |
+| `FIIoFg23FlpcC6ZLQ9`, `FpC0EA4hDPzhPWpPjf`, `FRgust3ZB6PIgfCYka`, `F1aP5f4B1V55jwtzXh` | Windows executable | `92.53.67.105` | `/toler.png` |
+| `FW5dZ518ZZJgFDBxI` | Windows executable | `92.53.67.105` | `/worming.png` |
+| `FHUMKM3s7TGzdoLkLa`, `FENT2s11yXznFTlNUc`, `FkuKDf2u5Spmm6PPrg` | not identified (`-`) | `185.157.46.136:8082` | `/ser0524/...`, `/lib231/...` |
+
+**Key observations:**
+
+- Files requested as `.png` (`table.png`, `toler.png`, `worming.png`) are actually **Windows executables**, so the file extension was disguised.
+- `ip.anysrc.net` and `icanhazip.com` are public "what is my IP" services, which malware often queries after infecting a host.
+- The requests to `185.157.46.136:8082` include a computer name in the URI (`STALLINGS-PC`, `DYNATUNING-DC`), which looks like infected machines reporting in to a server.
+- Two executables have `SMB` in their extracted filename and a `\\WINDOWS\\...` path in `files.log`, meaning they were copied between machines over SMB, which fits an Active Directory environment.
+- In `files.log`, `tx_hosts` and `rx_hosts` show `-`, so `http.log` is what identifies the source of each HTTP download.
+
+> ⚠️ These extracted files are real malware samples. They were only inspected with `file`, `ls`, and log analysis, and never opened or executed.
 
 
 
