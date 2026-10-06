@@ -5,8 +5,7 @@ In today’s hands-on labs, you will perform the following:
 3. Part #3 – Configuring Zeek using ZeekControl
 4. Part #4 – Using Zeek Scripts
 5. Part #5 – Traffic Analysis using Zeek +Friends!
-6. Part #6 – Traffic Analysis using Zui (Optional)
-7. Part #7 – Reflection
+6. Part #6 – Reflection
 ***
 **Outcomes**
 This lab will give you the opportunity to understand working with Zeek, and also to detect and analyze suspicious network traffic, by doing the following:
