@@ -838,7 +838,14 @@ My finding: ____.
 | Anonymous logons (4624) | 2 | ____ |
 | User enumeration | none tied to Kali | ____ |
 
+# Part #6 – Reflection
 
+Zeek basics: it converts packets into protocol logs (conn.log, dns.log, files.log, and so on) that link together by IDs. It can analyze a pcap or watch live traffic, and scripts add features like extracting files from traffic.
+Malware analysis: the extraction script pulled real files out of the Trickbot capture. Matching files.log to http.log showed which server sent each file, including executables disguised as .png files.
+netexec was quiet: a few seconds of SMB traffic to 7 live hosts with no credentials. The Windows side logged it as network connections (Event 5156) and an anonymous logon (Event 4624).
+nmap was loud: tens of thousands of connections per host over about 25 minutes, mostly failed or unanswered, which is the classic port scan signature.
+Why both views matter: Zeek sees the traffic from the network, and Windows logs show what the host recorded. Together they confirm the same activity.
+Practical lessons: logs rotate hourly, clocks drift between machines, and an empty result needs a check that your filter didn't hide the data. Back up evidence before cleanup.
 
 
 
