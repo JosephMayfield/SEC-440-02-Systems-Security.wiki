@@ -13,3 +13,5 @@ Students in this course will integrate concepts from the previous courses in the
 [Lab2-NetworkTraffic-FA26](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/My-Watch-has-Ended,-but-Yours-Just-Started!-Week-2)\
 
 ## Week 3
+
+[Lab3‐Hold the door‐Sliver is Coming‐FA26](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab3%E2%80%90Hold-the-door%E2%80%90Sliver-is-Coming%E2%80%90FA26)
