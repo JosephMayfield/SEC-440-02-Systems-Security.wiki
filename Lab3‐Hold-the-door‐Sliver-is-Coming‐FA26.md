@@ -282,7 +282,13 @@ Identify Anomalies: Look for processes where the parent process does not match t
 If mspaint.exe is spawned by cmd.exe or powershell.exe, it could indicate PPID spoofing.
 If a system service is spawned by explorer.exe, it could be suspicious.
 
+# Deliverable #7.1 – Reflection
 
+This lab was a solid introduction to adversary simulation using the Sliver C2 framework. Setting up the server in multiplayer mode, creating a new operator, and generating session and beacon implants from profiles went smoothly once I had the correct command syntax. Hosting the implants on a simple Apache web server also showed how little infrastructure an attacker actually needs to deliver a payload.
+
+The PPID spoofing task was more challenging. A few of my attempts failed or fell back to the implant’s own PID, which turned out to be related to integrity-level mismatches between the implant and the target parent process. Testing a few different target processes helped clarify that this was a known limitation rather than a mistake on my part. On the detection side, configuring Sysmon to log ProcessCreate events and checking the ParentProcessId field showed how important a solid baseline of normal parent-child process behavior is for spotting anomalies.
+
+For improvement, I’d build a clearer before/after comparison of Sysmon logs to make spoofed activity easier to spot, and I’d double-check listener and network connectivity earlier, since that’s where most of my troubleshooting time went. Overall, the lab connected the attacker and defender perspectives well: understanding how PPID spoofing works made the detection logic in Sysmon much clearer.
 
 
 
