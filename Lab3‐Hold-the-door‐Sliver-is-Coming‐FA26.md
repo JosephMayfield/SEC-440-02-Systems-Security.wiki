@@ -184,7 +184,7 @@ ls -lha /var/www/html/files/
 
 <img width="395" height="135" alt="image" src="https://github.com/user-attachments/assets/4a5c7426-5f0c-49cb-8321-ee9c866021f2" />
 
-# Task #3 — Interacting with Our Sessions
+## Task #3 — Interacting with Our Sessions
 
 In this task we will be interacting with our Sliver sessions. On the sliver client, run the sessions command to see what sessions are available.
 
@@ -222,6 +222,70 @@ Note: this command should be used on the sliver client tab
 # Deliverable 3.1# - Submit proof that you have connected to the victim system, this could be by running the “ifconfig” command or anything or your choice (e.g. whoami, ls, etc).
 
 <img width="1736" height="598" alt="image" src="https://github.com/user-attachments/assets/e545b4a2-d5b6-4d7a-b6e5-637b1b12fe07" />
+
+**Day later i went back to working on this assignment had to redo the injection **
+
+<img width="709" height="452" alt="image" src="https://github.com/user-attachments/assets/5a0b7b63-94ca-4acc-b20b-2f0590b73907" />
+
+## Task #4 — PPID Spoofing.
+
+**4.1. Find the PID of explorer.exe:**
+
+Use the ps command in Sliver to list processes:
+
+`ps`
+
+Look for explorer.exe and note its PID (e.g., 3832).
+
+<img width="262" height="25" alt="image" src="https://github.com/user-attachments/assets/e0f9ebd9-9d3e-4a5e-809d-72b20628db4a" />
+
+The proper syntax for the execute command in Sliver C2 to perform PPID spoofing is:
+
+`execute -p 3496 "C:\Windows\System32\calc.exe"`
+
+# Deliverable 4.1# - Submit proof showing that  calc.exe has started.
+
+<img width="1906" height="726" alt="image" src="https://github.com/user-attachments/assets/4a2e8469-10a3-4e72-aed3-5c9d4e54a99d" />
+
+**4.2. Verifying PPID Spoofing**
+
+To confirm that PPID spoofing worked, you can use tools like Process Explorer or Sysinternals on the victim machine:
+
+Open Process Explorer: Launch Process Explorer on the victim machine.
+
+Locate the New Process: Find mspaint.exe in the process list as seen in figure 4.1.
+
+<img width="682" height="131" alt="image" src="https://github.com/user-attachments/assets/74a240fe-f01f-40fe-80cb-7495f68a4340" />
+
+**4.3. Detection with Sysmon**
+
+To detect PPID spoofing, you can configure Sysmon to log ProcessCreate events and monitor for anomalies in the ParentProcessId field.
+
+Detecting PPID spoofing using Sysmon can be tricky because Sysmon does not directly log the PPID (Parent Process ID) in a straightforward way. However, you can configure Sysmon to log ProcessCreate events and analyze the ParentProcessId field to detect anomalies.
+
+
+Deliverable 4.2# - You are required to repeat the process and spoof notepad.exe to run out of svchost.exe. You will need to make sure that your Sysmon configuration file is logging this and then provide proof that shows notepad.exe has svchost.exe as a parent.
+
+4.4. Analyze Sysmon Logs for PPID Spoofing
+Once Sysmon is configured, you can analyze the logs to detect PPID spoofing.
+
+What to Look For
+Unexpected Parent Processes: Look for processes with unusual parent processes. For example, if mspaint.exe is spawned by a non-standard parent (e.g., cmd.exe instead of explorer.exe), it could indicate PPID spoofing.
+Anomalies in Parent-Child Relationships: Investigate processes where the parent process does not typically spawn the child process. For example, explorer.exe is a common parent for user-initiated applications like mspaint.exe. If mspaint.exe is spawned by svchost.exe, it could be suspicious.
+
+Detecting PPID Spoofing: To detect PPID spoofing, you need to have a good Baseline of Normal Behavior:
+Understand the typical parent-child relationships on your system. For example:
+explorer.exe often spawns user-initiated applications like mspaint.exe, notepad.exe, etc.
+svchost.exe or services.exe typically spawns system services.
+
+Identify Anomalies: Look for processes where the parent process does not match the expected behavior. For example:
+If mspaint.exe is spawned by cmd.exe or powershell.exe, it could indicate PPID spoofing.
+If a system service is spawned by explorer.exe, it could be suspicious.
+
+
+
+
+
 
 
 
