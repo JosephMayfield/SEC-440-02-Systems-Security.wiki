@@ -224,3 +224,108 @@ The screenshot should show the PowerShell command and successful ping replies fr
 The required lab files were successfully transferred from Windows to Kali using SCP. The files were verified in `/home/kali/Public`, SSH was confirmed active, and Apache was confirmed running. The Windows hosts file was configured to resolve `remotesrv.lab` to Kali's IP address.
 
 The remaining requirement is to verify the ping and capture Deliverable 1.1 before proceeding to Task 2.
+
+## Task 2 — DLL Injection
+
+### Step 1: Execute RemoteDLLInjection.exe
+
+**Victim VM:** `FOR-440-02-Win11-joseph.mayfield`  
+**VM ID:** `4194`  
+**Working directory:** `C:\FORSEC-440-Lab4\E-RemoteDLLInjection`
+
+The first execution failed because the malware could not download the DLL from the remote server.
+
+The professor clarified that `Dll1.dll` calls back to `remotesrv.lab` on **port 8080**. To support this callback, the Kali VM was configured with a Python HTTP server.
+
+**Kali VM:** `FOR-440-02-Kali-joseph.mayfield`  
+**VM ID:** `4119`  
+**IP address:** `10.2.10.120`
+
+Command run on Kali:
+
+```bash
+cd /home/kali/Public
+python3 -m http.server 8080
+```
+
+The server was left running while the executable was launched again on the Windows 11 victim.
+
+**Windows PowerShell command:**
+
+```powershell
+.\RemoteDLLInjection.exe
+```
+
+**Successful execution output:**
+
+```text
+Downloading DLL from remote server...
+DLL downloaded successfully to: C:\Windows\Temp\Dll1.dll
+Found target process with PID: 6232
+DLL injected successfully!
+```
+
+**Results:**
+- DLL successfully downloaded to `C:\Windows\Temp\Dll1.dll`.
+- Target process identified with PID `6232`.
+- DLL injection completed successfully.
+
+**Deliverable 2.1:** Screenshot showing the successful DLL download, target process PID, and injection confirmation.
+
+<img width="734" height="322" alt="image" src="https://github.com/user-attachments/assets/37b672bd-7100-497a-abe5-4612bd996ea3" />
+
+<img width="638" height="391" alt="image" src="https://github.com/user-attachments/assets/c80fbc23-2884-42db-a310-e76ce6dd7698" />
+
+<img width="819" height="513" alt="image" src="https://github.com/user-attachments/assets/15fa59d2-63e7-48b3-a670-e1615d81fb65" />
+
+
+### Step 3: Identify the Injected Process
+
+I used Microsoft Sysinternals ListDLLs64 to identify which process contained the injected DLL.
+
+The results confirmed:
+
+- **DLL:** `Dll1.dll`
+- **DLL Location:** `C:\Windows\Temp\Dll1.dll`
+- **Process:** `explorer.exe`
+- **PID:** `6232`
+
+**Deliverable 2.2 — ListDLLs64 Results**
+
+<img width="512" height="106" alt="image" src="https://github.com/user-attachments/assets/0dcd4ede-ace8-48c7-a7ce-ca0b04b16640" />
+
+### Step 4: Confirm Injection Using Process Explorer
+
+I opened Process Explorer and located `explorer.exe` with PID `6232`. I pressed `Ctrl+D` to display the lower pane containing the loaded DLLs and confirmed that `Dll1.dll` was present.
+
+**Deliverable 2.3 — Process Explorer Results**
+
+<img width="512" height="287" alt="image" src="https://github.com/user-attachments/assets/2366cb71-62da-4c07-a50b-e48d5da964e0" />
+
+### Step 5: Analyze the DLL Contents
+
+I used the Sysinternals Strings utility to examine the contents of `Dll1.dll` and redirected the extracted strings into `strings.txt`.
+
+Two relevant Windows API functions identified were:
+
+<img width="512" height="120" alt="image" src="https://github.com/user-attachments/assets/558b48d5-aa79-4b60-a7e9-104502137ca0" />
+
+- `GetProcAddress`
+- `LoadLibraryExW`
+
+These functions are associated with locating and loading functions from Windows libraries.
+
+### Step 6: Unload the Injected DLL Using Process Hacker
+
+I opened Process Hacker and located the infected process, `explorer.exe` (PID `6232`). I located `Dll1.dll` in the process modules and selected **Unload** to remove the injected DLL.
+
+**Deliverable 2.4 — DLL Unloaded**
+
+I FORGOT TO TAKE A SCREENSHOT BEFORE I HIT UNLOAD BUT IT WAS IN THERE I PROMISE) 
+
+<img width="788" height="476" alt="image" src="https://github.com/user-attachments/assets/26e5834f-31cf-47b6-a56b-6c2cc7f1c27f" />
+
+
+
+
+
