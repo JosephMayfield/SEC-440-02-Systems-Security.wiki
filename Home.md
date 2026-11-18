@@ -15,3 +15,9 @@ Students in this course will integrate concepts from the previous courses in the
 ## Week 3
 
 [Lab3‐Hold the door‐Sliver is Coming‐FA26](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab3%E2%80%90Hold-the-door%E2%80%90Sliver-is-Coming%E2%80%90FA26)
+
+## Week 4
+
+[Lab4-Art Of The Dragon](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/FORSEC%E2%80%90440-Lab-4-%E2%80%94-Art-of-the-Dragon)
+
+Week 5
