@@ -20,4 +20,8 @@ Students in this course will integrate concepts from the previous courses in the
 
 [Lab4-Art Of The Dragon](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/FORSEC%E2%80%90440-Lab-4-%E2%80%94-Art-of-the-Dragon)
 
-Week 5
+## Week 5
+
+## Week 6 
+
+[Lab-6:-Dracarys-(YARA-and-Velociraptor)](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab-6:-Dracarys-(YARA-and-Velociraptor))
