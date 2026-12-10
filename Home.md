@@ -28,4 +28,4 @@ Students in this course will integrate concepts from the previous courses in the
 
 ## Week 11
 
-
+[Lab 11 Exfil](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab11%E2%80%90Exfil)
