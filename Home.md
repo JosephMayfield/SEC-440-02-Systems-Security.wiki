@@ -25,3 +25,7 @@ Students in this course will integrate concepts from the previous courses in the
 ## Week 6 
 
 [Lab-6:-Dracarys-(YARA-and-Velociraptor)](https://github.com/JosephMayfield/SEC-440-02-Systems-Security/wiki/Lab-6:-Dracarys-(YARA-and-Velociraptor))
+
+## Week 11
+
+
